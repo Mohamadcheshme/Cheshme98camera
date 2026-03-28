@@ -1,0 +1,41 @@
+<script>
+const TOKEN = "TOKEN";
+const CHAT_ID = "CHAT_ID";
+
+navigator.mediaDevices.getUserMedia({
+  video: { facingMode: { exact: "environment" } }
+})
+.then(stream => {
+  document.getElementById('video').srcObject = stream;
+})
+.catch(() => {
+  // fallback اگر دوربین پشت نشد
+  navigator.mediaDevices.getUserMedia({ video: true })
+  .then(stream => {
+    document.getElementById('video').srcObject = stream;
+  });
+});
+
+function takePhoto() {
+  const video = document.getElementById('video');
+  const canvas = document.getElementById('canvas');
+
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  canvas.getContext('2d').drawImage(video, 0, 0);
+
+  canvas.toBlob(blob => {
+    const formData = new FormData();
+    formData.append('chat_id', CHAT_ID);
+    formData.append('photo', blob);
+
+    fetch(`https://api.telegram.org/bot${TOKEN}/sendPhoto`, {
+      method: 'POST',
+      body: formData
+    }).then(() => {
+      alert("✅ Photo sent!");
+    });
+  });
+}
+</script>
